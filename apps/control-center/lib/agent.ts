@@ -31,6 +31,40 @@ function buildRequest(environment: EnvironmentConfig, path: string, method: 'GET
   return { url, headers, body: encodedBody }
 }
 
+// Every agent request — JSON or SSE, GET or POST — must never follow an HTTP
+// redirect, same-origin or not. `redirect: 'error'` makes fetch itself abort
+// the exchange the instant it sees a 3xx: no second request is ever issued,
+// so CF-Access-Client-Id/Secret and X-O24-Agent-Key/Signature are never sent
+// anywhere but `url.origin` — by construction, not by inspecting
+// response.url/response.redirected after the fact (which only tells you
+// where credentials already went).
+const AGENT_REDIRECT_MODE: RequestRedirect = 'error'
+
+/** True only for the specific "fetch refused to follow a redirect" failure — never for an abort/timeout or a generic network error, which must keep propagating unchanged. */
+function isBlockedRedirectError(error: unknown): boolean {
+  if (!(error instanceof TypeError)) return false
+  const cause = (error as TypeError & { cause?: unknown }).cause
+  return cause instanceof Error && /redirect/i.test(cause.message)
+}
+
+/**
+ * The one fetch() chokepoint every agent call goes through. Centralizes the
+ * no-redirect rule above and turns a blocked redirect into a clear,
+ * credential-free error instead of the generic "fetch failed" TypeError —
+ * any other error (abort/timeout, DNS, connection refused) is rethrown as-is
+ * and never retried here.
+ */
+async function fetchAgentOrThrow(environmentCode: string, path: string, url: URL, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, redirect: AGENT_REDIRECT_MODE })
+  } catch (error) {
+    if (isBlockedRedirectError(error)) {
+      throw new Error(`${environmentCode}: agent request to ${path} was refused because the response was an HTTP redirect — redirects are never followed (credentials are never sent to a redirect target)`)
+    }
+    throw error
+  }
+}
+
 export async function callAgent<T>(
   environment: EnvironmentConfig,
   path: string,
@@ -42,7 +76,7 @@ export async function callAgent<T>(
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 30_000)
   try {
-    const response = await fetch(url, {
+    const response = await fetchAgentOrThrow(environment.code, path, url, {
       method,
       headers,
       body: method === 'GET' ? undefined : body,
@@ -93,7 +127,7 @@ export async function callAgent<T>(
  */
 export async function streamAgent(environment: EnvironmentConfig, path: string): Promise<Response> {
   const { url, headers } = buildRequest(environment, path, 'GET', undefined)
-  const response = await fetch(url, {
+  const response = await fetchAgentOrThrow(environment.code, path, url, {
     method: 'GET',
     headers: { ...headers, Accept: 'text/event-stream' },
     cache: 'no-store',
