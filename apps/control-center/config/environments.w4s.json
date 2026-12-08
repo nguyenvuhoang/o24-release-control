@@ -7,6 +7,8 @@
       "baseUrl": "${W4S_DEV_AGENT_URL}",
       "apiKey": "${DEV_AGENT_KEY}",
       "apiSecret": "${DEV_AGENT_SECRET}",
+      "cfAccessClientId": "${DEV_CF_ACCESS_CLIENT_ID}",
+      "cfAccessClientSecret": "${DEV_CF_ACCESS_CLIENT_SECRET}",
       "order": 1,
       "enabled": true
     },
@@ -16,6 +18,8 @@
       "baseUrl": "${W4S_UAT_AGENT_URL}",
       "apiKey": "${UAT_AGENT_KEY}",
       "apiSecret": "${UAT_AGENT_SECRET}",
+      "cfAccessClientId": "${UAT_CF_ACCESS_CLIENT_ID}",
+      "cfAccessClientSecret": "${UAT_CF_ACCESS_CLIENT_SECRET}",
       "order": 2,
       "enabled": true
     },
@@ -25,6 +29,8 @@
       "baseUrl": "${W4S_PROD_AGENT_URL}",
       "apiKey": "${PROD_AGENT_KEY}",
       "apiSecret": "${PROD_AGENT_SECRET}",
+      "cfAccessClientId": "${PROD_CF_ACCESS_CLIENT_ID}",
+      "cfAccessClientSecret": "${PROD_CF_ACCESS_CLIENT_SECRET}",
       "order": 3,
       "enabled": false
     }
