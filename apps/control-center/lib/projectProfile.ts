@@ -12,6 +12,7 @@ export const ALL_SERVICE_CODES = [
   'LOG',
   'DWH',
   'PMT',
+  'DMS',
   'W4S',
   'AI',
 ] as const
@@ -30,7 +31,7 @@ const PROJECT_PROFILES: Readonly<Record<ProjectCode, ProjectProfile>> = Object.f
   ips: Object.freeze({
     code: 'ips',
     applicationName: 'IPS Release Control',
-    services: Object.freeze(['CMS', 'WFO', 'IPS', 'CTH', 'NCH', 'RPT', 'LOG', 'DWH', 'PMT'] as const),
+    services: Object.freeze(['CMS', 'WFO', 'IPS', 'CTH', 'NCH', 'RPT', 'LOG', 'DWH', 'PMT', 'DMS'] as const),
     imagePrefix: 'vknighthub/ips_o24',
     configFile: 'environments.ips.json',
   }),

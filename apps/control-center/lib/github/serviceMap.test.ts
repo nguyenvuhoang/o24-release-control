@@ -75,7 +75,7 @@ test('every BUILD_SERVICES code resolves to its real agent-config counterpart, r
 })
 
 test('profile-bound service catalogs retain the exact IPS and W4S order', () => {
-  assert.deepEqual(serviceCodesForProfile('ips'), ['CMS', 'WFO', 'IPS', 'CTH', 'NCH', 'RPT', 'LOG', 'DWH', 'PMT'])
+  assert.deepEqual(serviceCodesForProfile('ips'), ['CMS', 'WFO', 'IPS', 'CTH', 'NCH', 'RPT', 'LOG', 'DWH', 'PMT', 'DMS'])
   assert.deepEqual(serviceCodesForProfile('w4s'), ['WFO', 'LOG', 'CMS', 'CTH', 'W4S', 'NCH', 'PMT', 'AI'])
 })
 
@@ -105,4 +105,39 @@ test('every W4S agent code round-trips only through the W4S profile', () => {
     assert.equal(resolveAgentServiceCodeForProfile('w4s', services, buildCode)?.code, item.code)
   }
   assert.equal(githubServiceForAgentCodeForProfile('w4s', 'o24-ips'), null)
+})
+
+
+test('IPS DMS supports the full release service mapping', () => {
+  assert.equal(isServiceCodeForProfile('ips', 'DMS'), true)
+  assert.equal(isServiceCodeForProfile('w4s', 'DMS'), false)
+
+  assert.equal(
+    imageRepositoryForProfile('ips', 'DMS'),
+    'vknighthub/ips_o24dms'
+  )
+
+  assert.equal(
+    githubServiceForAgentCodeForProfile('ips', 'o24-dms'),
+    'DMS'
+  )
+
+  assert.equal(
+    githubServiceForAgentCodeForProfile('w4s', 'o24-dms'),
+    null
+  )
+
+  const services = [{ code: 'o24-dms' }]
+
+  assert.equal(
+    resolveAgentServiceCodeForProfile('ips', services, 'DMS')?.code,
+    'o24-dms'
+  )
+
+  assert.equal(
+    resolveAgentServiceCodeForProfile('w4s', services, 'DMS'),
+    undefined
+  )
+
+  assert.throws(() => imageRepositoryForProfile('w4s', 'DMS'))
 })

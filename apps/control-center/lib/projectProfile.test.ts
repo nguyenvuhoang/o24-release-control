@@ -26,7 +26,7 @@ test('getProjectProfile exposes the immutable IPS catalog', () => {
   const profile = getProjectProfile('ips')
   assert.equal(profile.code, 'ips')
   assert.equal(profile.applicationName, 'IPS Release Control')
-  assert.deepEqual(profile.services, ['CMS', 'WFO', 'IPS', 'CTH', 'NCH', 'RPT', 'LOG', 'DWH', 'PMT'])
+  assert.deepEqual(profile.services, ['CMS', 'WFO', 'IPS', 'CTH', 'NCH', 'RPT', 'LOG', 'DWH', 'PMT', 'DMS'])
   assert.equal(profile.imagePrefix, 'vknighthub/ips_o24')
   assert.equal(profile.configFile, 'environments.ips.json')
 })
